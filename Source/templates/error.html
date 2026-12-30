@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="rl-card empty my-5">
+    <i class="bi bi-signpost-split"></i>
+    <h1>{{ code }}</h1>
+    <p>{{ message }}</p>
+    <a href="{{ url_for('home') }}" class="btn btn-forest">Go home</a>
+</div>
+{% endblock %}

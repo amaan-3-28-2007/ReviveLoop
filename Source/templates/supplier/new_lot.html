@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}List a lot{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Screen S2</div>
+    <h1>List a material lot</h1>
+    <p>The lot goes live on the marketplace as Active as soon as you submit.</p>
+</div>
+<form method="post" enctype="multipart/form-data" class="rl-card rl-card-pad p-4 mb-4">
+    <div class="section-title mt-0">What are you listing?</div>
+    <div class="row g-3">
+        <div class="col-md-8"><label class="form-label">Title</label><input name="title" class="form-control" placeholder="e.g. Teak door frames" value="{{ form.get('title', '') }}" required></div>
+        <div class="col-md-4">
+            <label class="form-label">Category</label>
+            <select name="category_id" class="form-select" required>
+                <option value="">Choose</option>
+                {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if form.get('category_id') == c.category_id | string }}>{{ c.category_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Condition grade</label>
+            <select name="grade_id" class="form-select" required>
+                <option value="">Choose</option>
+                {% for g in grades %}<option value="{{ g.grade_id }}" {{ 'selected' if form.get('grade_id') == g.grade_id | string }}>{{ g.grade_label }}{% if g.grade_description %} · {{ g.grade_description }}{% endif %}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8"><label class="form-label">Description</label><input name="description" class="form-control" value="{{ form.get('description', '') }}"></div>
+    </div>
+
+    <div class="section-title">Size and stock</div>
+    <div class="row g-3">
+        <div class="col-md-3"><label class="form-label">Unit weight (kg)</label><input type="number" step="0.01" min="0.01" name="unit_weight_kg" class="form-control" value="{{ form.get('unit_weight_kg', '') }}" required></div>
+        <div class="col-md-3"><label class="form-label">Dimensions</label><input name="dimensions" class="form-control" placeholder="210 x 90 cm" value="{{ form.get('dimensions', '') }}"></div>
+        <div class="col-md-3"><label class="form-label">Quantity (units)</label><input type="number" min="1" name="total_quantity" class="form-control" value="{{ form.get('total_quantity', '') }}" required></div>
+        <div class="col-md-3"><label class="form-label">Photo</label><input type="file" name="photo" class="form-control" accept=".png,.jpg,.jpeg,.webp"></div>
+    </div>
+
+    <div class="section-title">Price</div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4"><label class="form-label">Unit price (PKR)</label><input type="number" step="0.01" min="0" name="unit_price" class="form-control" value="{{ form.get('unit_price', '') }}" required></div>
+        <div class="col-md-4"><label class="form-label">Minimum order (units)</label><input type="number" min="1" name="min_order_qty" class="form-control" value="{{ form.get('min_order_qty', '1') }}" required></div>
+        <div class="col-md-4">
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="reserved_price_only" id="rp" {{ 'checked' if form.get('reserved_price_only') }}>
+                <label class="form-check-label" for="rp">Reserved price only (no negotiation)</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Pickup</div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Pickup zone</label>
+            <select name="zone_id" class="form-select" required>
+                {% for z in zones %}<option value="{{ z.zone_id }}" {{ 'selected' if form.get('zone_id') == z.zone_id | string }}>{{ z.zone_name }} (max {{ z.max_vehicle_load_kg | kg }} per trip)</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8"><label class="form-label">Pickup address</label><input name="pickup_address" class="form-control" value="{{ form.get('pickup_address', '') }}" required></div>
+    </div>
+
+    <div class="text-end mt-4"><button class="btn btn-rl px-4 py-2">Submit listing</button></div>
+</form>
+{% endblock %}

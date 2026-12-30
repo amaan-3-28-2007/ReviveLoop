@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Browse materials{% endblock %}
+{% block content %}
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <div class="eyebrow">Screen S4</div>
+        <h1>Browse materials</h1>
+        <p>{{ lots | length }} active lot{{ '' if lots | length == 1 else 's' }} match your filters.</p>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-3">
+        <form class="rl-card rl-card-pad filter-panel" method="get">
+            <label class="form-label">Search</label>
+            <input name="q" class="form-control mb-3" placeholder="teak, steel, tiles..." value="{{ args.get('q', '') }}">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-select mb-3">
+                <option value="">All categories</option>
+                {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if args.get('category') == c.category_id | string }}>{{ c.category_name }}</option>{% endfor %}
+            </select>
+            <label class="form-label">Condition grade</label>
+            <select name="grade" class="form-select mb-3">
+                <option value="">Any grade</option>
+                {% for g in grades %}<option value="{{ g.grade_id }}" {{ 'selected' if args.get('grade') == g.grade_id | string }}>{{ g.grade_label }}</option>{% endfor %}
+            </select>
+            <label class="form-label">Pickup zone</label>
+            <select name="zone" class="form-select mb-3">
+                <option value="">All of Karachi</option>
+                {% for z in zones %}<option value="{{ z.zone_id }}" {{ 'selected' if args.get('zone') == z.zone_id | string }}>{{ z.zone_name }}</option>{% endfor %}
+            </select>
+            <label class="form-label">Price per unit (PKR)</label>
+            <div class="d-flex gap-2 mb-3">
+                <input type="number" name="min_price" class="form-control" placeholder="Min" value="{{ args.get('min_price', '') }}">
+                <input type="number" name="max_price" class="form-control" placeholder="Max" value="{{ args.get('max_price', '') }}">
+            </div>
+            <label class="form-label">Sort by</label>
+            <select name="sort" class="form-select mb-4">
+                <option value="new" {{ 'selected' if args.get('sort') == 'new' }}>Newest first</option>
+                <option value="low" {{ 'selected' if args.get('sort') == 'low' }}>Price: low to high</option>
+                <option value="high" {{ 'selected' if args.get('sort') == 'high' }}>Price: high to low</option>
+            </select>
+            <button class="btn btn-forest w-100 mb-2"><i class="bi bi-funnel"></i> Search</button>
+            <a href="{{ url_for('browse') }}" class="btn btn-link w-100 text-muted">Clear filters</a>
+        </form>
+    </div>
+    <div class="col-lg-9">
+        {% if lots %}
+            <div class="row g-3">
+                {% for lot in lots %}
+                    <div class="col-md-6 col-xl-4">{% include "_lot_card.html" %}</div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="rl-card empty"><i class="bi bi-search"></i>No lots match these filters.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

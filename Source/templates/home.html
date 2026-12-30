@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block hero %}
+<section class="hero">
+    <img class="hero-fern" src="{{ url_for('static', filename='img/hero-fern.svg') }}" alt="">
+    <img class="hero-sprout" src="{{ url_for('static', filename='img/hero-sprout.svg') }}" alt="">
+    <div class="container position-relative">
+        <div class="row">
+            <div class="col-lg-7 offset-lg-3">
+                <div class="glass hero-card">
+                    <span class="hero-badge mb-3"><i class="bi bi-shield-check"></i> Verified sellers · Escrow payments · Tracked delivery</span>
+                    <h1 class="mb-3">We don't just sell surplus.<br>We keep Karachi's materials in the loop.</h1>
+                    <p class="lead mb-4">Demolition contractors and factories list reclaimed wood, metal, tiles and hardware. Up-cyclers and studios claim it at a fair price, and every rupee waits in escrow until the driver confirms delivery.</p>
+                    <div class="d-flex gap-2 justify-content-lg-end flex-wrap">
+                        <a href="#how" class="btn btn-outline-forest px-4">How it works</a>
+                        <a href="{{ url_for('register') }}" class="btn btn-rl px-4">Join ReviveLoop</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mt-4">
+            <div class="col-6 col-lg-2 offset-lg-1"><div class="hero-stat"><div class="num">{{ lot_count }}</div><div class="lbl">Lots available now</div></div></div>
+            <div class="col-6 col-lg-2"><div class="hero-stat"><div class="num">{{ suppliers }}</div><div class="lbl">Verified suppliers</div></div></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="glass impact my-4">
+    <img class="globe" src="{{ url_for('static', filename='img/globe.svg') }}" alt="">
+    <div class="row position-relative">
+        <div class="col-lg-7">
+            <div class="eyebrow mb-2">Why reuse matters</div>
+            <h2 class="mb-3">The greenest material is the one that already exists</h2>
+            <p class="text-muted mb-4">A reused door frame needs no new timber, no kiln and no factory run. ReviveLoop works out the carbon saved on every delivery from its verified weight and the material's carbon factor, and prints it on the transport document.</p>
+            <div class="row g-3">
+                <div class="col-sm-6"><div class="hero-stat"><div class="num">{{ (stats.weight or 0) | kg }}</div><div class="lbl">Material kept out of landfill</div></div></div>
+                <div class="col-sm-6"><div class="hero-stat"><div class="num" style="color: var(--g-mint);">{{ (stats.carbon or 0) | kg }}</div><div class="lbl">CO₂ offset by completed deliveries</div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" id="how">
+    <div class="eyebrow">How it works</div>
+    <h2 class="mb-4">Four steps, every one recorded</h2>
+    <div class="row g-3">
+        <div class="col-md-3"><div class="glass rl-card-pad step-card"><div class="step-num">1</div><h5>Get verified</h5><p class="mb-0">An admin checks every supplier, buyer and driver against their documents.</p></div></div>
+        <div class="col-md-3"><div class="glass rl-card-pad step-card"><div class="step-num">2</div><h5>List or browse</h5><p class="mb-0">Suppliers list lots with grade, weight and price. Buyers filter by zone and category.</p></div></div>
+        <div class="col-md-3"><div class="glass rl-card-pad step-card"><div class="step-num">3</div><h5>Claim into escrow</h5><p class="mb-0">Stock is locked while the claim is stored, so no unit is ever sold twice.</p></div></div>
+        <div class="col-md-3"><div class="glass rl-card-pad step-card"><div class="step-num">4</div><h5>Deliver &amp; release</h5><p class="mb-0">The driver weighs at pickup and enters the buyer's code. Then payment is released.</p></div></div>
+    </div>
+</section>
+
+<section class="pb-4">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <div class="eyebrow">Fresh on the marketplace</div>
+            <h2 class="mb-0">Recently listed</h2>
+        </div>
+        <a href="{{ url_for('login') }}" class="btn btn-forest">Log in to claim</a>
+    </div>
+    {% if lots %}
+        <div class="row g-3">
+            {% for lot in lots %}
+                <div class="col-md-6 col-lg-4">{% include "_lot_card.html" %}</div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass empty"><i class="bi bi-box-seam"></i>No lots listed yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Screen S1</div>
+    <h1>Create your account</h1>
+    <p>Your account starts as Unverified. An admin reviews your documents before you can trade.</p>
+</div>
+<form method="post" enctype="multipart/form-data" class="rl-card rl-card-pad p-4 mb-4">
+    <div class="section-title mt-0">I am joining as a</div>
+    <div class="row g-3">
+        <div class="col-md-4 role-option">
+            <input type="radio" name="role" id="r-sup" value="Supplier" {{ 'checked' if form.get('role') == 'Supplier' }}>
+            <label for="r-sup"><i class="bi bi-building"></i><div class="fw-bold mt-1">Supplier</div><small>Demolition contractor or factory with surplus material</small></label>
+        </div>
+        <div class="col-md-4 role-option">
+            <input type="radio" name="role" id="r-buy" value="Buyer" {{ 'checked' if form.get('role', 'Buyer') == 'Buyer' }}>
+            <label for="r-buy"><i class="bi bi-hammer"></i><div class="fw-bold mt-1">Buyer</div><small>Up-cycler, artisan or design studio</small></label>
+        </div>
+        <div class="col-md-4 role-option">
+            <input type="radio" name="role" id="r-drv" value="Driver" {{ 'checked' if form.get('role') == 'Driver' }}>
+            <label for="r-drv"><i class="bi bi-truck"></i><div class="fw-bold mt-1">Driver</div><small>Owns a vehicle and handles pickups</small></label>
+        </div>
+    </div>
+
+    <div class="section-title">Personal details</div>
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Full name</label><input name="full_name" class="form-control" value="{{ form.get('full_name', '') }}" required></div>
+        <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ form.get('email', '') }}" required></div>
+        <div class="col-md-4"><label class="form-label">Phone number</label><input name="phone_number" class="form-control" placeholder="03xx-xxxxxxx" value="{{ form.get('phone_number', '') }}" required></div>
+        <div class="col-md-4"><label class="form-label">Password</label><input type="password" name="password" class="form-control" minlength="6" required></div>
+        <div class="col-md-4"><label class="form-label">Confirm password</label><input type="password" name="confirm" class="form-control" minlength="6" required></div>
+        <div class="col-md-4">
+            <label class="form-label">Zone</label>
+            <select name="zone_id" class="form-select" required>
+                <option value="">Choose zone</option>
+                {% for z in zones %}<option value="{{ z.zone_id }}" {{ 'selected' if form.get('zone_id') == z.zone_id | string }}>{{ z.zone_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8"><label class="form-label">Address</label><input name="address" class="form-control" value="{{ form.get('address', '') }}" required></div>
+    </div>
+
+    <div data-role="Supplier" class="role-block">
+        <div class="section-title">Business details</div>
+        <div class="row g-3">
+            <div class="col-md-7"><label class="form-label">Business name</label><input name="business_name" class="form-control" value="{{ form.get('business_name', '') }}"></div>
+            <div class="col-md-5">
+                <label class="form-label">Business type</label>
+                <select name="business_type" class="form-select">
+                    <option {{ 'selected' if form.get('business_type') == 'Demolition Contractor' }}>Demolition Contractor</option>
+                    <option {{ 'selected' if form.get('business_type') == 'Factory' }}>Factory</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div data-role="Driver" class="role-block">
+        <div class="section-title">Vehicle details</div>
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Vehicle type</label><input name="vehicle_type" class="form-control" placeholder="e.g. Shehzore Truck" value="{{ form.get('vehicle_type', '') }}"></div>
+            <div class="col-md-4"><label class="form-label">Registration no.</label><input name="vehicle_reg_no" class="form-control" placeholder="KHI-1234" value="{{ form.get('vehicle_reg_no', '') }}"></div>
+            <div class="col-md-4"><label class="form-label">Carrying capacity (kg)</label><input type="number" step="0.01" min="1" name="vehicle_capacity_kg" class="form-control" value="{{ form.get('vehicle_capacity_kg', '') }}"></div>
+        </div>
+    </div>
+
+    <div class="section-title">Verification documents</div>
+    {% for r in reqs %}
+        <div class="row g-3 mb-2 role-block align-items-end" data-role="{{ r.applies_to_role }}">
+            <div class="col-md-5">
+                <label class="form-label">{{ r.document_name }} {% if r.is_mandatory %}<span class="text-danger">*</span>{% else %}<span class="text-muted fw-normal">(optional)</span>{% endif %}</label>
+                <input name="doc_{{ r.requirement_id }}" class="form-control" placeholder="Document number" value="{{ form.get('doc_' ~ r.requirement_id, '') }}">
+            </div>
+            <div class="col-md-7">
+                <input type="file" name="file_{{ r.requirement_id }}" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp">
+            </div>
+        </div>
+    {% endfor %}
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <span class="text-muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></span>
+        <button class="btn btn-rl px-4 py-2">Register</button>
+    </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+function showRole() {
+    var picked = document.querySelector('input[name=role]:checked');
+    var role = picked ? picked.value : '';
+    document.querySelectorAll('.role-block').forEach(function (b) {
+        b.style.display = b.dataset.role === role ? '' : 'none';
+    });
+}
+document.querySelectorAll('input[name=role]').forEach(function (r) { r.addEventListener('change', showRole); });
+showRole();
+</script>
+{% endblock %}

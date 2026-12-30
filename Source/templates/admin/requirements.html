@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Verification requirements{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Screen S11</div>
+    <h1>Verification requirements</h1>
+    <p>The registration form asks for these documents, and an account cannot be approved while a mandatory one is missing.</p>
+</div>
+<div class="rl-card overflow-hidden mb-3">
+    <table class="table table-rl">
+        <thead><tr><th>Applies to</th><th>Document</th><th>Mandatory</th><th class="text-end">Submitted</th><th></th></tr></thead>
+        <tbody>
+        {% for r in reqs %}
+            <tr>
+                    <td>
+                        <select form="f{{ r.requirement_id }}" name="applies_to_role" class="form-select form-select-sm">
+                            {% for role in roles %}<option {{ 'selected' if r.applies_to_role == role }}>{{ role }}</option>{% endfor %}
+                        </select>
+                    </td>
+                    <td><input form="f{{ r.requirement_id }}" name="document_name" class="form-control form-control-sm" value="{{ r.document_name }}"></td>
+                    <td><div class="form-check form-switch"><input form="f{{ r.requirement_id }}" class="form-check-input" type="checkbox" name="is_mandatory" {{ 'checked' if r.is_mandatory }}></div></td>
+                    <td class="text-end">{{ r.submitted }}</td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" id="f{{ r.requirement_id }}" class="d-inline">
+                            <input type="hidden" name="id" value="{{ r.requirement_id }}">
+                            <button name="action" value="update" class="btn btn-sm btn-outline-forest">Save</button>
+                            <button name="action" value="delete" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this requirement?');"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<form method="post" class="rl-card rl-card-pad">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Applies to</label>
+            <select name="applies_to_role" class="form-select">{% for role in roles %}<option>{{ role }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-md-5"><label class="form-label">Document or detail</label><input name="document_name" class="form-control" required></div>
+        <div class="col-md-2"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="is_mandatory" id="m" checked><label class="form-check-label" for="m">Mandatory</label></div></div>
+        <div class="col-md-2"><button name="action" value="add" class="btn btn-rl w-100">Add</button></div>
+    </div>
+</form>
+{% endblock %}

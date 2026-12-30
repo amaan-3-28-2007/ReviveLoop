@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Transport document #{{ c.claim_id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center py-3 no-print">
+    <a href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Back</a>
+    <button onclick="window.print()" class="btn btn-outline-forest btn-sm"><i class="bi bi-printer"></i> Print</button>
+</div>
+<div class="doc-sheet mb-4">
+    <div class="doc-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div>
+            <div class="eyebrow">Screen S6 · Transport &amp; carbon document</div>
+            <h1 class="mb-0">RL-{{ '%06d' | format(c.claim_id) }}</h1>
+            <div class="text-muted">Issued {{ c.claimed_at | dt }} · Scheduled {{ c.scheduled_date | dt }}</div>
+        </div>
+        <div class="text-end">
+            <div class="mb-1"><span class="st {{ c.delivery_status | status }} fs-6">{{ c.delivery_status }}</span></div>
+            <span class="st {{ c.escrow_status | status }}">Escrow {{ c.escrow_status }}</span>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="party"><div class="role">Supplier · pickup</div><div class="fw-bold">{{ c.supplier_name }}</div><div class="small">{{ c.pickup_address }}</div><div class="small text-muted">{{ c.zone_name }} · {{ c.supplier_phone }}</div></div></div>
+        <div class="col-md-4"><div class="party"><div class="role">Buyer · drop-off</div><div class="fw-bold">{{ c.buyer_name }}</div><div class="small">{{ c.dropoff_address }}</div><div class="small text-muted">{{ c.buyer_phone }}</div></div></div>
+        <div class="col-md-4"><div class="party"><div class="role">Driver</div><div class="fw-bold">{{ c.driver_name }}</div><div class="small">{{ c.vehicle_type }} · {{ c.vehicle_reg_no }}</div><div class="small text-muted">{{ c.driver_phone }}</div></div></div>
+    </div>
+
+    <table class="table table-rl mb-4">
+        <thead><tr><th>Material</th><th>Category / grade</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Est. weight</th><th class="text-end">Verified weight</th></tr></thead>
+        <tbody>
+            <tr>
+                <td class="fw-semibold">{{ c.title }}</td>
+                <td>{{ c.category_name }} · {{ c.grade_label }}</td>
+                <td class="text-end">{{ c.quantity_claimed }}</td>
+                <td class="text-end">{{ c.unit_price_at_claim | money }}</td>
+                <td class="text-end">{{ c.estimated_weight_kg | kg }}</td>
+                <td class="text-end">{{ c.verified_weight_kg | kg if c.verified_weight_kg else 'At pickup' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="carbon-box h-100">
+                <div class="fw-semibold"><i class="bi bi-tree-fill"></i> Estimated carbon offset</div>
+                <div class="num">{{ c.carbon_offset_kg | kg }} CO₂</div>
+                <div class="small">{{ (c.verified_weight_kg or c.estimated_weight_kg) | kg }} × {{ c.carbon_factor_per_kg }} kg CO₂ per kg ({{ c.category_name }}){% if c.verified_weight_kg %}, using the verified weight{% endif %}.</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="party h-100">
+                <div class="role">Escrow payment</div>
+                <div class="d-flex justify-content-between"><span>Amount</span><strong>{{ c.amount_held | money }}</strong></div>
+                <div class="d-flex justify-content-between"><span>Method</span><span>{{ c.payment_method }}</span></div>
+                <div class="d-flex justify-content-between"><span>Held at</span><span>{{ c.held_at | dt }}</span></div>
+                <div class="d-flex justify-content-between"><span>Settled at</span><span>{{ c.settled_at | dt }}</span></div>
+                <div class="d-flex justify-content-between"><span>Picked up</span><span>{{ c.picked_up_at | dt }}</span></div>
+                <div class="d-flex justify-content-between"><span>Delivered</span><span>{{ c.delivered_at | dt }}</span></div>
+            </div>
+        </div>
+    </div>
+
+    {% if me.user_id == c.buyer_id and c.delivery_status in ['Scheduled', 'In Transit'] %}
+        <div class="mt-4 p-3 rounded-3 border text-center">
+            <div class="text-muted small mb-1">Your delivery confirmation code. Share it with the driver at drop-off only.</div>
+            <span class="code-box">{{ c.confirmation_code }}</span>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

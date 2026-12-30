@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Review {{ u.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Screen S8 · Review account</div>
+    <h1>{{ u.full_name }} <span class="st {{ u.account_status | status }} fs-6 align-middle">{{ u.account_status }}</span></h1>
+    <p><a href="{{ url_for('admin_verify') }}"><i class="bi bi-arrow-left"></i> Back to pending accounts</a></p>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="rl-card rl-card-pad mb-3">
+            <h5>{{ u.role }} details</h5>
+            <div class="row g-3 small">
+                <div class="col-6"><div class="text-muted">Email</div><div class="fw-semibold">{{ u.email }}</div></div>
+                <div class="col-6"><div class="text-muted">Phone</div><div class="fw-semibold">{{ u.phone_number }}</div></div>
+                <div class="col-6"><div class="text-muted">Zone</div><div class="fw-semibold">{{ u.zone_name or '-' }}</div></div>
+                <div class="col-6"><div class="text-muted">Address</div><div class="fw-semibold">{{ u.address or '-' }}</div></div>
+                {% if u.role == 'Supplier' and extra %}
+                    <div class="col-6"><div class="text-muted">Business name</div><div class="fw-semibold">{{ extra.business_name }}</div></div>
+                    <div class="col-6"><div class="text-muted">Business type</div><div class="fw-semibold">{{ extra.business_type }}</div></div>
+                {% endif %}
+                {% if u.role == 'Driver' and extra %}
+                    <div class="col-4"><div class="text-muted">Vehicle</div><div class="fw-semibold">{{ extra.vehicle_type }}</div></div>
+                    <div class="col-4"><div class="text-muted">Registration</div><div class="fw-semibold">{{ extra.vehicle_reg_no }}</div></div>
+                    <div class="col-4"><div class="text-muted">Capacity</div><div class="fw-semibold">{{ extra.vehicle_capacity_kg | kg }}</div></div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="rl-card overflow-hidden">
+            <table class="table table-rl">
+                <thead><tr><th>Document</th><th>Number</th><th>File</th><th>Submitted</th></tr></thead>
+                <tbody>
+                {% for d in docs %}
+                    <tr>
+                        <td>{{ d.document_name }}{% if d.is_mandatory %} <span class="text-danger">*</span>{% endif %}</td>
+                        <td>{% if d.document_number %}{{ d.document_number }}{% else %}<span class="st st-red">Missing</span>{% endif %}</td>
+                        <td>{% if d.file_path %}<a href="{{ url_for('static', filename=d.file_path) }}" target="_blank"><i class="bi bi-paperclip"></i> View</a>{% else %}-{% endif %}</td>
+                        <td class="small">{{ d.submitted_at | dt }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <form method="post" class="rl-card rl-card-pad p-4">
+            <h5>Decision</h5>
+            {% if u.verified_at %}
+                <p class="small text-muted">Last reviewed by {{ u.verified_by_name }} on {{ u.verified_at | dt }}.{% if u.review_remarks %} Remarks: "{{ u.review_remarks }}"{% endif %}</p>
+            {% endif %}
+            <label class="form-label">Remarks</label>
+            <textarea name="remarks" class="form-control mb-3" rows="3" placeholder="Optional">{{ u.review_remarks or '' }}</textarea>
+            <div class="d-flex gap-2">
+                <button name="decision" value="Verified" class="btn btn-forest flex-fill"><i class="bi bi-check-lg"></i> Approve</button>
+                <button name="decision" value="Rejected" class="btn btn-outline-danger flex-fill"><i class="bi bi-x-lg"></i> Reject</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

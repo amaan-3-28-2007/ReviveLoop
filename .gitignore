@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# files uploaded by users
+Source/static/uploads/*
+!Source/static/uploads/.gitkeep
+!Source/static/uploads/.keep

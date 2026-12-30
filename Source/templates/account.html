@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Account status{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="rl-card rl-card-pad p-4 my-5">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="eyebrow">{{ user.role }} account</div>
+                    <h1 class="h2 mb-0">{{ user.full_name }}</h1>
+                    <div class="text-muted">{{ user.email }}</div>
+                </div>
+                <span class="st {{ user.account_status | status }} fs-6">{{ user.account_status }}</span>
+            </div>
+            {% if user.account_status == 'Unverified' %}
+                <div class="alert alert-warning"><i class="bi bi-hourglass-split"></i> Your documents are waiting for an admin to review them. You can trade once your account is verified.</div>
+            {% elif user.account_status == 'Rejected' %}
+                <div class="alert alert-danger"><i class="bi bi-x-circle"></i> Your account was rejected.{% if user.review_remarks %} Remarks: <strong>{{ user.review_remarks }}</strong>{% endif %}</div>
+            {% else %}
+                <div class="alert alert-success"><i class="bi bi-check-circle"></i> You are verified. <a href="{{ url_for('home') }}">Go to your dashboard</a>.</div>
+            {% endif %}
+            <div class="section-title">Submitted documents</div>
+            <table class="table table-rl">
+                <thead><tr><th>Document</th><th>Number</th><th>Submitted</th></tr></thead>
+                <tbody>
+                {% for d in docs %}
+                    <tr>
+                        <td>{{ d.document_name }}{% if d.is_mandatory %} <span class="text-danger">*</span>{% endif %}</td>
+                        <td>{{ d.document_number or 'Not submitted' }}</td>
+                        <td>{{ d.submitted_at | dt }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

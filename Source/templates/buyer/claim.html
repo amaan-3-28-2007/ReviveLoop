@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Claim {{ lot.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Screen S5 · Claim and checkout</div>
+    <h1>{{ lot.title }}</h1>
+    <p><a href="{{ url_for('browse') }}"><i class="bi bi-arrow-left"></i> Back to browse</a></p>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="rl-card overflow-hidden">
+            <div class="lot-img" style="height: 320px;">
+                <img src="{{ url_for('static', filename=lot | lot_img) }}" alt="{{ lot.title }}">
+                <span class="grade-tag">{{ lot.grade_label }}</span>
+            </div>
+            <div class="rl-card-pad">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="eyebrow">{{ lot.category_name }}</div>
+                        <div class="text-muted"><i class="bi bi-building"></i> {{ lot.supplier_name }}</div>
+                    </div>
+                    <span class="st {{ lot.lot_status | status }}">{{ lot.lot_status }}</span>
+                </div>
+                <p>{{ lot.description or 'No description given.' }}</p>
+                <div class="row g-3 small">
+                    <div class="col-6 col-md-4"><div class="text-muted">Unit price</div><div class="fw-bold">{{ lot.unit_price | money }}</div></div>
+                    <div class="col-6 col-md-4"><div class="text-muted">Available</div><div class="fw-bold">{{ lot.available_quantity }} of {{ lot.total_quantity }}</div></div>
+                    <div class="col-6 col-md-4"><div class="text-muted">Minimum order</div><div class="fw-bold">{{ lot.min_order_qty }} units</div></div>
+                    <div class="col-6 col-md-4"><div class="text-muted">Unit weight</div><div class="fw-bold">{{ lot.unit_weight_kg | kg }}</div></div>
+                    <div class="col-6 col-md-4"><div class="text-muted">Dimensions</div><div class="fw-bold">{{ lot.dimensions or '-' }}</div></div>
+                    <div class="col-6 col-md-4"><div class="text-muted">Pickup</div><div class="fw-bold">{{ lot.zone_name }}</div></div>
+                </div>
+                {% if lot.reserved_price_only %}<div class="alert alert-secondary small mt-3 mb-0"><i class="bi bi-lock"></i> Reserved-price lot: the price is fixed and not open to negotiation.</div>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <form method="post" class="rl-card rl-card-pad p-4">
+            <h4 class="mb-3">Your claim</h4>
+            {% if lot.lot_status != 'Active' %}
+                <div class="alert alert-warning mb-0">This lot is {{ lot.lot_status | lower }} and cannot be claimed.</div>
+            {% else %}
+                <label class="form-label">Quantity (units)</label>
+                <input type="number" id="qty" name="quantity" class="form-control mb-3" min="{{ lot.min_order_qty }}" max="{{ lot.available_quantity }}" value="{{ form.get('quantity', lot.min_order_qty) }}" required>
+                <label class="form-label">Payment method</label>
+                <select name="payment_method" class="form-select mb-3" required>
+                    {% for m in methods %}<option {{ 'selected' if form.get('payment_method') == m }}>{{ m }}</option>{% endfor %}
+                </select>
+                <label class="form-label">Drop-off address</label>
+                <textarea name="dropoff_address" class="form-control mb-3" rows="2" required>{{ form.get('dropoff_address', me.address or '') }}</textarea>
+                <div class="rl-card p-3 mb-3" style="background: var(--rl-sand);">
+                    <div class="d-flex justify-content-between"><span class="text-muted">Estimated weight</span><span id="w">-</span></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Estimated CO₂ offset</span><span id="co2">-</span></div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between fs-5"><span>Held in escrow</span><strong id="total">-</strong></div>
+                </div>
+                <p class="small text-muted"><i class="bi bi-shield-lock"></i> The stock is locked while your claim is stored. Your payment is released to the supplier only when the driver enters your confirmation code.</p>
+                <button class="btn btn-rl w-100 py-2">Confirm claim &amp; pay into escrow</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var price = {{ lot.unit_price | float }};
+var unitWeight = {{ lot.unit_weight_kg | float }};
+var factor = {{ lot.carbon_factor_per_kg | float }};
+function fmt(n) { return n.toLocaleString('en-PK', {maximumFractionDigits: 1}); }
+function recalc() {
+    var q = parseInt(document.getElementById('qty').value) || 0;
+    document.getElementById('w').textContent = fmt(q * unitWeight) + ' kg';
+    document.getElementById('co2').textContent = fmt(q * unitWeight * factor) + ' kg';
+    document.getElementById('total').textContent = 'PKR ' + fmt(q * price);
+}
+var box = document.getElementById('qty');
+if (box) { box.addEventListener('input', recalc); recalc(); }
+</script>
+{% endblock %}

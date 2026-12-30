@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Categories &amp; grades{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Screen S9</div>
+    <h1>Categories &amp; condition grades</h1>
+    <p>These lists feed every listing and filter. The carbon factor is kg of CO₂ saved per kg reused.</p>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="rl-card overflow-hidden">
+            <table class="table table-rl">
+                <thead><tr><th>Category</th><th>Carbon factor</th><th></th></tr></thead>
+                <tbody>
+                {% for c in categories %}
+                    <tr>
+                        <td colspan="3">
+                            <form method="post" class="d-flex gap-2 align-items-center">
+                                <input type="hidden" name="id" value="{{ c.category_id }}">
+                                <input name="category_name" class="form-control form-control-sm" value="{{ c.category_name }}">
+                                <input type="number" step="0.001" min="0" name="carbon_factor_per_kg" class="form-control form-control-sm" style="width: 120px;" value="{{ c.carbon_factor_per_kg }}">
+                                <button name="action" value="update_category" class="btn btn-sm btn-outline-forest">Save</button>
+                                <button name="action" value="delete_category" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this category?');"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <form method="post" class="rl-card rl-card-pad mt-3 d-flex gap-2 align-items-end">
+            <div class="flex-fill"><label class="form-label">New category</label><input name="category_name" class="form-control" required></div>
+            <div style="width: 150px;"><label class="form-label">Carbon factor</label><input type="number" step="0.001" min="0" name="carbon_factor_per_kg" class="form-control" required></div>
+            <button name="action" value="add_category" class="btn btn-rl">Add</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="rl-card overflow-hidden">
+            <table class="table table-rl">
+                <thead><tr><th>Condition grade</th></tr></thead>
+                <tbody>
+                {% for g in grades %}
+                    <tr>
+                        <td>
+                            <form method="post" class="d-flex gap-2 align-items-center">
+                                <input type="hidden" name="id" value="{{ g.grade_id }}">
+                                <input name="grade_label" class="form-control form-control-sm" style="width: 120px;" value="{{ g.grade_label }}">
+                                <input name="grade_description" class="form-control form-control-sm" value="{{ g.grade_description or '' }}">
+                                <button name="action" value="update_grade" class="btn btn-sm btn-outline-forest">Save</button>
+                                <button name="action" value="delete_grade" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this grade?');"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <form method="post" class="rl-card rl-card-pad mt-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-4"><label class="form-label">New grade</label><input name="grade_label" class="form-control" placeholder="E - Scrap" required></div>
+                <div class="col-5"><label class="form-label">Description</label><input name="grade_description" class="form-control"></div>
+                <div class="col-3"><button name="action" value="add_grade" class="btn btn-rl w-100">Add</button></div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

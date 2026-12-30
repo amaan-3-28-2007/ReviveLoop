@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My claims{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Buyer</div>
+    <h1>My claims</h1>
+    <p>Give the confirmation code to the driver only when the material reaches you.</p>
+</div>
+{% if claims %}
+    <div class="d-flex flex-column gap-3">
+    {% for c in claims %}
+        <div class="rl-card rl-card-pad">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-4">
+                    <div class="eyebrow">Claim #{{ c.claim_id }} · {{ c.claimed_at | dt }}</div>
+                    <h5 class="mb-1">{{ c.title }}</h5>
+                    <div class="text-muted small">{{ c.quantity_claimed }} units · {{ c.supplier_name }} · {{ c.zone_name }}</div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="text-muted small">Escrow</div>
+                    <div class="fw-bold">{{ c.amount_held | money }}</div>
+                    <span class="st {{ c.escrow_status | status }}">{{ c.escrow_status }}</span>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="text-muted small">Delivery</div>
+                    <div class="fw-semibold small">{{ c.driver_name }}</div>
+                    <span class="st {{ c.delivery_status | status }}">{{ c.delivery_status }}</span>
+                </div>
+                <div class="col-6 col-lg-2">
+                    {% if c.delivery_status in ['Scheduled', 'In Transit'] %}
+                        <div class="text-muted small">Confirmation code</div>
+                        <span class="code-box" style="font-size: 1.1rem;">{{ c.confirmation_code }}</span>
+                    {% endif %}
+                </div>
+                <div class="col-6 col-lg-2 text-lg-end d-flex flex-column gap-2">
+                    <a href="{{ url_for('document', claim_id=c.claim_id) }}" class="btn btn-sm btn-outline-forest"><i class="bi bi-file-earmark-text"></i> Document</a>
+                    {% if c.claim_status == 'Active' and c.delivery_status == 'Scheduled' %}
+                        <form method="post" action="{{ url_for('cancel_claim', claim_id=c.claim_id) }}" onsubmit="return confirm('Cancel this claim and get a refund?');">
+                            <button class="btn btn-sm btn-outline-danger w-100">Cancel</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="rl-card empty"><i class="bi bi-bag"></i>You have not claimed anything yet. <a href="{{ url_for('browse') }}">Browse materials</a></div>
+{% endif %}
+{% endblock %}

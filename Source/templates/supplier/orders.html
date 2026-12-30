@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Supplier</div>
+    <h1>Claims on my lots</h1>
+    <p>Payments stay in escrow until the driver confirms delivery.</p>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-tile"><i class="bi bi-receipt"></i><div class="lbl mt-2">Total claims</div><div class="num">{{ claims | length }}</div></div></div>
+    <div class="col-md-4"><div class="stat-tile"><i class="bi bi-hourglass-split"></i><div class="lbl mt-2">Held in escrow</div><div class="num">{{ held | money }}</div></div></div>
+    <div class="col-md-4"><div class="stat-tile"><i class="bi bi-cash-coin"></i><div class="lbl mt-2">Released to you</div><div class="num">{{ released | money }}</div></div></div>
+</div>
+{% if claims %}
+<div class="rl-card overflow-hidden">
+    <table class="table table-rl">
+        <thead><tr><th>#</th><th>Lot</th><th>Buyer</th><th class="text-end">Qty</th><th class="text-end">Amount</th><th>Escrow</th><th>Delivery</th><th></th></tr></thead>
+        <tbody>
+        {% for c in claims %}
+            <tr>
+                <td class="text-muted">{{ c.claim_id }}</td>
+                <td><div class="fw-semibold">{{ c.title }}</div><div class="small text-muted">{{ c.claimed_at | dt }}</div></td>
+                <td>{{ c.buyer_name }}</td>
+                <td class="text-end">{{ c.quantity_claimed }}</td>
+                <td class="text-end">{{ c.amount_held | money }}</td>
+                <td><span class="st {{ c.escrow_status | status }}">{{ c.escrow_status }}</span></td>
+                <td><span class="st {{ c.delivery_status | status }}">{{ c.delivery_status }}</span></td>
+                <td class="text-end"><a href="{{ url_for('document', claim_id=c.claim_id) }}" class="btn btn-sm btn-outline-forest">Document</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <div class="rl-card empty"><i class="bi bi-receipt"></i>No claims on your lots yet.</div>
+{% endif %}
+{% endblock %}

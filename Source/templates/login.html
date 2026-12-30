@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="rl-card rl-card-pad p-4">
+        <img class="auth-logo" src="{{ url_for('static', filename='img/logo-icon.svg') }}" alt="">
+        <div class="eyebrow">Welcome back</div>
+        <h1 class="h2 mb-4">Log in to ReviveLoop</h1>
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="{{ email }}" required autofocus>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button class="btn btn-forest w-100 py-2">Log in</button>
+        </form>
+        <p class="text-center text-muted mt-3 mb-0">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+</div>
+{% endblock %}

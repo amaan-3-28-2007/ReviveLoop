@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}ReviveLoop{% endblock %} · ReviveLoop</title>
+    <link href="{{ url_for('static', filename='vendor/fonts.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg rl-nav navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="ReviveLoop"></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto ms-lg-4 gap-1">
+                {% if me and me.account_status == 'Verified' %}
+                    {% set ep = request.endpoint %}
+                    {% if me.role == 'Buyer' %}
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep in ['browse', 'claim'] }}" href="{{ url_for('browse') }}"><i class="bi bi-search"></i> Browse</a></li>
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'my_claims' }}" href="{{ url_for('my_claims') }}"><i class="bi bi-bag-check"></i> My Claims</a></li>
+                    {% elif me.role == 'Supplier' %}
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'supplier_lots' }}" href="{{ url_for('supplier_lots') }}"><i class="bi bi-boxes"></i> My Lots</a></li>
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'new_lot' }}" href="{{ url_for('new_lot') }}"><i class="bi bi-plus-circle"></i> List a Lot</a></li>
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'supplier_orders' }}" href="{{ url_for('supplier_orders') }}"><i class="bi bi-receipt"></i> Orders</a></li>
+                    {% elif me.role == 'Driver' %}
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'driver_manifest' }}" href="{{ url_for('driver_manifest') }}"><i class="bi bi-truck"></i> Manifest</a></li>
+                    {% elif me.role == 'Admin' %}
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'admin_overview' }}" href="{{ url_for('admin_overview') }}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+                        <li class="nav-item"><a class="nav-link {{ 'active' if ep in ['admin_verify', 'admin_verify_user'] }}" href="{{ url_for('admin_verify') }}"><i class="bi bi-person-check"></i> Verification</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ 'active' if ep in ['admin_categories', 'admin_zones', 'admin_requirements'] }}" href="#" data-bs-toggle="dropdown"><i class="bi bi-sliders"></i> Setup</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ url_for('admin_categories') }}">Categories &amp; Grades</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('admin_zones') }}">Zones &amp; Logistics</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('admin_requirements') }}">Verification Requirements</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                {% if me %}
+                    <span class="role-pill"><i class="bi bi-person-circle"></i> {{ me.full_name }} · {{ me.role }}</span>
+                    <a class="btn btn-sm btn-ghost" href="{{ url_for('logout') }}">Log out</a>
+                {% else %}
+                    <a class="btn btn-sm btn-ghost" href="{{ url_for('login') }}">Log in</a>
+                    <a class="btn btn-sm btn-rl" href="{{ url_for('register') }}">Join ReviveLoop</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+{% block hero %}{% endblock %}
+
+<main>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="pt-3">
+                    {% for cat, msg in messages %}
+                        <div class="alert alert-{{ cat }} alert-dismissible fade show mb-2" role="alert">
+                            {{ msg }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer>
+    <div class="container d-flex justify-content-between flex-wrap gap-2">
+        <span><img src="{{ url_for('static', filename='img/logo-icon.svg') }}" alt="">ReviveLoop · Material reclamation &amp; escrow marketplace, Karachi</span>
+        <span>CS/CE 355 Database Systems</span>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Zones &amp; logistics{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">Screen S10</div>
+    <h1>Zones &amp; logistics limits</h1>
+    <p>A claim heavier than its pickup zone's maximum load is refused, and drivers in the same zone are assigned first.</p>
+</div>
+<div class="rl-card overflow-hidden mb-3">
+    <table class="table table-rl">
+        <thead><tr><th>Zone</th><th>Pickup radius (km)</th><th>Max load per trip (kg)</th><th class="text-end">Lots</th><th class="text-end">Users</th><th></th></tr></thead>
+        <tbody>
+        {% for z in zones %}
+            <tr>
+                    <td><input form="f{{ z.zone_id }}" name="zone_name" class="form-control form-control-sm" value="{{ z.zone_name }}"></td>
+                    <td><input form="f{{ z.zone_id }}" type="number" step="0.1" min="0.1" name="pickup_radius_km" class="form-control form-control-sm" value="{{ z.pickup_radius_km }}"></td>
+                    <td><input form="f{{ z.zone_id }}" type="number" step="0.01" min="1" name="max_vehicle_load_kg" class="form-control form-control-sm" value="{{ z.max_vehicle_load_kg }}"></td>
+                    <td class="text-end">{{ z.lots }}</td>
+                    <td class="text-end">{{ z.users }}</td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" id="f{{ z.zone_id }}" class="d-inline">
+                            <input type="hidden" name="id" value="{{ z.zone_id }}">
+                            <button name="action" value="update" class="btn btn-sm btn-outline-forest">Save</button>
+                            <button name="action" value="delete" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this zone?');"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<form method="post" class="rl-card rl-card-pad">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label">Zone name</label><input name="zone_name" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">Pickup radius (km)</label><input type="number" step="0.1" min="0.1" name="pickup_radius_km" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">Max vehicle load (kg)</label><input type="number" step="0.01" min="1" name="max_vehicle_load_kg" class="form-control" required></div>
+        <div class="col-md-2"><button name="action" value="add" class="btn btn-rl w-100">Add zone</button></div>
+    </div>
+</form>
+{% endblock %}
